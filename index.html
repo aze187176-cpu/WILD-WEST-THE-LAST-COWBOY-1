@@ -64,7 +64,7 @@ if(moving){const v=dir.multiplyScalar(forward).add(right.multiplyScalar(side)).n
 player.position.x=THREE.MathUtils.clamp(player.position.x,-115,115);player.position.z=THREE.MathUtils.clamp(player.position.z,-115,115);
 if((keys[' ']||keys.arrowup)&&onGround){vy=8;onGround=false}vy-=20*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;onGround=true}
 legs.forEach((l,i)=>{l.rotation.x=moving?Math.sin(now*.012+i*Math.PI)*.55:0});
-for(let i=nuggets.length-1;i>=0;i--){const n=nuggets[i];n.rotation.y+=dt*1.5;n.position.y=.75+Math.sin(now*.002+i)*.15;if(keys.e]&&false){} }
+for(let i=nuggets.length-1;i>=0;i--){const n=nuggets[i];n.rotation.y+=dt*1.5;n.position.y=.75+Math.sin(now*.002+i)*.15; }
 if(keys.e){for(let i=nuggets.length-1;i>=0;i--){if(player.position.distanceTo(nuggets[i].position)<2.6){scene.remove(nuggets[i]);nuggets.splice(i,1);score++;scoreEl.textContent=score;toast('PÉPITE RÉCUPÉRÉE !');keys.e=false;if(score===5)toast('MISSION TERMINÉE — BRAVO, COWBOY !');break}}}
 const target=new THREE.Vector3(player.position.x,player.position.y+1.7,player.position.z);const camDist=8.5;const desired=new THREE.Vector3(target.x-Math.sin(yaw)*camDist,target.y+3.2+pitch*4,target.z-Math.cos(yaw)*camDist);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
 renderer.render(scene,camera)}

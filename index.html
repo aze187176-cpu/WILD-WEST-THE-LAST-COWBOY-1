@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WILD WEST — THE LAST COWBOY</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#17111a;color:#fff;font-family:system-ui,Segoe UI,sans-serif}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.panel{background:#211a1acc;border:1px solid #d9a65b66;border-radius:12px;padding:10px 14px;box-shadow:0 8px 30px #0005;backdrop-filter:blur(8px)}.brand{font-weight:900;letter-spacing:2px;color:#f5c477}.sub{font-size:11px;color:#d9c4a2;letter-spacing:1.5px}.stats{font-size:13px;color:#f7e6c8}.mission{position:absolute;top:94px;left:16px;max-width:250px;font-size:13px;line-height:1.45}.help{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:12px;color:#f5dfbd;text-align:center;white-space:nowrap}.toast{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);font-weight:800;color:#ffe0a1;text-shadow:0 3px 12px #000;font-size:20px;opacity:0;transition:opacity .25s}.touch{position:fixed;bottom:24px;left:20px;right:20px;display:none;justify-content:space-between;pointer-events:auto}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px}.touch button{border:1px solid #f5c47788;background:#241c1dcc;color:#fff;border-radius:12px;font-size:19px;touch-action:none}.actions{display:flex;align-items:end;gap:9px}.actions button{width:58px;height:58px;font-size:12px;font-weight:800}.touch button:active{background:#a96535}.empty{visibility:hidden}@media(max-width:800px),(pointer:coarse){.touch{display:flex}.help{bottom:145px}.mission{top:100px}.top{top:10px;left:10px;right:10px}.panel{padding:8px 10px}.brand{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="hud"><div class="top"><div class="panel"><div class="brand">WILD WEST</div><div class="sub">THE LAST COWBOY</div></div><div class="panel stats">OR : <b id="score">0</b> / 5　 ♥ <b id="health">100</b></div></div><div class="panel mission"><b>MISSION 01 — L’OR PERDU</b><br>Explore la vallée et récupère les 5 pépites d’or. Attention aux rochers !</div><div class="toast" id="toast"></div><div class="help">ZQSD / WASD : bouger · Souris : regarder · Espace : sauter · E : récupérer</div></div>
+<div class="touch">
+ <div class="pad"><button class="empty"></button><button data-key="w">▲</button><button class="empty"></button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div>
+ <div class="actions"><button data-key=" " >SAUT</button><button data-key="e">PRENDRE</button></div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xc77e50);scene.fog=new THREE.Fog(0xc77e50,38,155);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffd9ae,0x59402c,2));
+const sun=new THREE.DirectionalLight(0xffd29a,3.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260,1,1),mat(0xb77a45));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
+const rand=(a,b)=>a+Math.random()*(b-a);
+function box(x,y,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function cactus(x,z,h=rand(2,4)){const g=new THREE.Group();const stem=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,h,7),mat(0x477044));stem.position.y=h/2;g.add(stem);for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,h*.36,7),mat(0x477044));arm.position.set(side*.38,h*.55,0);arm.rotation.z=side*-0.8;g.add(arm);const tip=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.55,7),mat(0x477044));tip.position.set(side*.58,h*.7,0);g.add(tip)}g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g)}
+// Distant mesas
+for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=rand(85,112),h=rand(13,30);const m=new THREE.Mesh(new THREE.CylinderGeometry(rand(9,18),rand(15,25),h,6),mat(i%2?0x87503b:0x9c5c42));m.position.set(Math.cos(a)*r,h/2-2,Math.sin(a)*r);m.castShadow=true;scene.add(m)}
+// Dusty rocks, cacti and dry shrubs
+for(let i=0;i<105;i++){const x=rand(-95,95),z=rand(-95,95);if(Math.hypot(x,z)<12)continue;if(Math.random()<.56)cactus(x,z,rand(1.7,3.8));else{const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(rand(.5,1.8),0),mat(0x79503a));rock.position.set(x,.4,z);rock.scale.y=rand(.5,1.2);rock.castShadow=true;scene.add(rock)}}
+// Western town
+function building(x,z,w=7,d=6){const wall=box(x,2,z,w,4,d,0xb77b50);const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.78,2.2,4),mat(0x49332c));roof.rotation.y=Math.PI/4;roof.position.set(x,5,z);roof.castShadow=true;scene.add(roof);box(x,1.25,z-d/2-.04,1.25,2.5,.12,0x38231d);for(let s of [-1,1]){box(x+s*w*.28,2.7,z-d/2-.08,.9,.9,.12,0x35251e)}return wall}
+building(-15,-20,8,7);building(-5,-22,7,6);building(7,-20,9,7);building(18,-22,7,6);
+box(0,.55,-15,40,.5,2,0x8d603f);
+const sign=box(0,6,-19,10,1.5,.25,0x573222); 
+// Wooden hitching posts and barrels
+for(let i=0;i<8;i++){const x=-22+i*6;const b=new THREE.Mesh(new THREE.CylinderGeometry(.45,.5,1.1,9),mat(0x75452c));b.position.set(x,.55,-10);b.castShadow=true;scene.add(b)}
+// Player low-poly cowboy
+const player=new THREE.Group();scene.add(player);
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,1.15,8),mat(0x8d4930));body.position.y=1.25;player.add(body);
+const legs=[];for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.28,.85,.32),mat(0x342b29));leg.position.set(s*.22,.48,0);player.add(leg);legs.push(leg)}
+const head=new THREE.Mesh(new THREE.SphereGeometry(.38,10,8),mat(0xc58a5a));head.position.y=2.12;player.add(head);
+const hat=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.12,12),mat(0x30231e));hat.position.y=2.48;player.add(hat);const crown=new THREE.Mesh(new THREE.CylinderGeometry(.32,.37,.42,10),mat(0x493126));crown.position.y=2.72;player.add(crown);
+const band=new THREE.Mesh(new THREE.BoxGeometry(.85,.13,.12),mat(0xe1b15d));band.position.set(0,1.58,.39);player.add(band);
+player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+player.position.set(0,0,5);
+const nuggets=[];for(let i=0;i<5;i++){const nug=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,1),new THREE.MeshStandardMaterial({color:0xffc52e,metalness:.72,roughness:.25,emissive:0x754500,emissiveIntensity:.35}));const a=i*1.256+0.5,r=rand(19,39);nug.position.set(Math.cos(a)*r,.75,Math.sin(a)*r+5);nug.castShadow=true;scene.add(nug);nuggets.push(nug)}
+const keys={};let yaw=0,pitch=.18,score=0,health=100,vy=0,onGround=true,locked=false;
+const scoreEl=document.getElementById('score'),healthEl=document.getElementById('health'),toastEl=document.getElementById('toast');
+function toast(t){toastEl.textContent=t;toastEl.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastEl.style.opacity=0,1700)}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '){e.preventDefault()}});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys[k]=false)});
+renderer.domElement.addEventListener('click',()=>{if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0025;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0018,-.15,.65)}});
+let last=performance.now();
+function update(now){requestAnimationFrame(update);const dt=Math.min((now-last)/1000,.04);last=now;
+let forward=(keys.w||keys.z?1:0)-(keys.s?1:0),side=(keys.d?1:0)-(keys.a?1:0);
+const moving=forward!==0||side!==0;const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(dir.z,0,-dir.x);
+if(moving){const v=dir.multiplyScalar(forward).add(right.multiplyScalar(side)).normalize();player.position.addScaledVector(v,dt*7);player.rotation.y=Math.atan2(v.x,v.z)}
+player.position.x=THREE.MathUtils.clamp(player.position.x,-115,115);player.position.z=THREE.MathUtils.clamp(player.position.z,-115,115);
+if((keys[' ']||keys.arrowup)&&onGround){vy=8;onGround=false}vy-=20*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;onGround=true}
+legs.forEach((l,i)=>{l.rotation.x=moving?Math.sin(now*.012+i*Math.PI)*.55:0});
+for(let i=nuggets.length-1;i>=0;i--){const n=nuggets[i];n.rotation.y+=dt*1.5;n.position.y=.75+Math.sin(now*.002+i)*.15;if(keys.e]&&false){} }
+if(keys.e){for(let i=nuggets.length-1;i>=0;i--){if(player.position.distanceTo(nuggets[i].position)<2.6){scene.remove(nuggets[i]);nuggets.splice(i,1);score++;scoreEl.textContent=score;toast('PÉPITE RÉCUPÉRÉE !');keys.e=false;if(score===5)toast('MISSION TERMINÉE — BRAVO, COWBOY !');break}}}
+const target=new THREE.Vector3(player.position.x,player.position.y+1.7,player.position.z);const camDist=8.5;const desired=new THREE.Vector3(target.x-Math.sin(yaw)*camDist,target.y+3.2+pitch*4,target.z-Math.cos(yaw)*camDist);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
+renderer.render(scene,camera)}
+requestAnimationFrame(update);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+toast('BIENVENUE DANS LE FAR WEST');
+</script></body></html>
